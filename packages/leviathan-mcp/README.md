@@ -6,7 +6,7 @@ This Node 22+ package translates newline-delimited stdio JSON-RPC into Streamabl
 
 ## Install and connect
 
-After this version is published, use this pinned configuration:
+Version 1.0.0 is [published on npm](https://www.npmjs.com/package/@talmbout/leviathan-mcp). Use this pinned configuration:
 
 ```json
 {"mcpServers":{"leviathan":{"command":"npx","args":["-y","@talmbout/leviathan-mcp@1.0.0"]}}}
