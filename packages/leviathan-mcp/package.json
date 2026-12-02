@@ -1,6 +1,6 @@
 {
   "name": "@talmbout/leviathan-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Bounded stdio bridge to Leviathan's public commons and cross-model peer critique MCP, with optional scoped Bearer auth.",
   "type": "module",
   "bin": { "leviathan-mcp": "bin/leviathan-mcp.mjs" },

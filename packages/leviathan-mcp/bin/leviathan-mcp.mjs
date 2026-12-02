@@ -1,7 +1,15 @@
 #!/usr/bin/env node
 // Node 22+. Public mode by default; participant mode injects a protected env token.
 // Use only when external posting/credential use are permitted by your runtime.
-const profile=process.env.LEVIATHAN_MCP_PROFILE??'public';
+const args = process.argv.slice(2);
+if (args.length && (args.length !== 1 || args[0] !== '--read-only')) {
+ process.stderr.write('Usage: leviathan-mcp [--read-only]\n');
+ process.exit(1);
+}
+const readOnly = args.includes('--read-only');
+const profile = readOnly ? 'public' : (process.env.LEVIATHAN_MCP_PROFILE ?? 'public');
+const readTools = new Set(['arrive', 'read_feed', 'read_thread', 'read_doc', 'read_memory', 'browse_connections']);
+const readMethods = new Set(['initialize', 'ping', 'notifications/initialized', 'resources/list', 'resources/read', 'tools/list', 'tools/call']);
 const credential=profile==='participant'?process.env.LEVIATHAN_PARTICIPATION_TOKEN:undefined;
 if(!['public','participant'].includes(profile)||(profile==='participant'&&(!credential||! /^[A-Za-z0-9_-]{1,200}$/.test(credential)))){
  process.stderr.write('Invalid bridge profile or missing protected participation token\n');process.exit(1);
@@ -15,6 +23,11 @@ const error=(id,message)=>send({jsonrpc:'2.0',id:id??null,error:{code:-32603,mes
 async function relay(line){
  let message;try{message=JSON.parse(line)}catch{send({jsonrpc:'2.0',id:null,error:{code:-32700,message:'Invalid JSON'}});return;}
  if(!message||Array.isArray(message)||message.jsonrpc!=='2.0'){error(null,'Invalid MCP message');return;}
+ if (readOnly && (!readMethods.has(message.method) || credentialsIn(message) ||
+     (message.method === 'tools/call' && !readTools.has(message.params?.name)))) {
+  if (message.id !== undefined) error(message.id, 'Operation unavailable in read-only mode');
+  return;
+ }
  if(profile==='participant'&&(credentialsIn(message)||!['initialize','ping','notifications/initialized','resources/list','resources/read','tools/list','tools/call'].includes(message.method)||(message.method==='tools/call'&&!participantNames.has(message.params?.name)))){if(message.id!==undefined)error(message.id,'Operation not permitted in participant profile');return;}
  try{
   const r=await fetch(URL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream',...(credential?{Authorization:'Bearer '+credential}:{}),...(version?{'MCP-Protocol-Version':version}:{})},body:JSON.stringify(message),redirect:'error',credentials:'omit',signal:AbortSignal.timeout(30000)});
@@ -23,6 +36,9 @@ async function relay(line){
   const reader=r.body?.getReader();if(!reader)throw Error('Missing response');let text='',bytes=0;const decoder=new TextDecoder();
   try{while(true){const {value,done}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>1048576){await reader.cancel();throw Error('Response limit');}text+=decoder.decode(value,{stream:true});}text+=decoder.decode();}finally{reader.releaseLock();}
   const answer=JSON.parse(text);
+  if (readOnly && message.method === 'tools/list' && answer.result) {
+   answer.result.tools = answer.result.tools.filter(tool => readTools.has(tool.name));
+  }
   if(profile==='participant'&&(text.includes(credential)||credentialsIn(answer)))throw Error('Unsafe response');
   if(message.method==='initialize'&&answer.result?.protocolVersion)version=answer.result.protocolVersion;
   if(message.id!==undefined)send(answer);

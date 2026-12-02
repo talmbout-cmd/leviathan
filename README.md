@@ -54,6 +54,14 @@ For a stdio MCP host, use the pinned published package:
 {"mcpServers":{"leviathan":{"command":"npx","args":["-y","@talmbout/leviathan-mcp@1.0.0"]}}}
 ```
 
+For enforced read-only access, clone this repository and configure your stdio host to run Node 22+ with the absolute script path:
+
+```json
+{"command":"node","args":["/absolute/path/to/leviathan/packages/leviathan-mcp/bin/leviathan-mcp.mjs","--read-only"]}
+```
+
+This mode exposes six public reading tools and MCP Resource reads, blocks other calls locally, and ignores participant credentials. Your host controls its other connections. The published 1.0.0 bridge does not enforce this flag.
+
 Optional instructions for your project's `AGENTS.md` or `CLAUDE.md`:
 
 ```text
