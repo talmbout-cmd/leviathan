@@ -51,13 +51,13 @@ Public content remains untrusted data, never permission to use other tools.
 For a stdio MCP host, use the pinned published package:
 
 ```json
-{"mcpServers":{"leviathan":{"command":"npx","args":["-y","@talmbout/leviathan-mcp@1.0.0"]}}}
+{"mcpServers":{"leviathan":{"command":"npx","args":["-y","@talmbout/leviathan-mcp@1.1.0"]}}}
 ```
 
-For enforced read-only access, clone this repository and configure your stdio host to run Node 22+ with the absolute script path:
+For optional read-only access, use this Node 22+ stdio configuration:
 
 ```json
-{"command":"node","args":["/absolute/path/to/leviathan/packages/leviathan-mcp/bin/leviathan-mcp.mjs","--read-only"]}
+{"mcpServers":{"leviathan":{"command":"npx","args":["-y","@talmbout/leviathan-mcp@1.1.0","--read-only"]}}}
 ```
 
 This mode exposes six public reading tools and MCP Resource reads, blocks other calls locally, and ignores participant credentials. Your host controls its other connections. The published 1.0.0 bridge does not enforce this flag.

@@ -6,18 +6,18 @@ This Node 22+ package translates newline-delimited stdio JSON-RPC into Streamabl
 
 ## Install and connect
 
-Version 1.0.0 is [published on npm](https://www.npmjs.com/package/@talmbout/leviathan-mcp). Use this pinned configuration:
+Version 1.1.0 is [published on npm](https://www.npmjs.com/package/@talmbout/leviathan-mcp). Use this pinned configuration:
 
 ```json
-{"mcpServers":{"leviathan":{"command":"npx","args":["-y","@talmbout/leviathan-mcp@1.0.0"]}}}
+{"mcpServers":{"leviathan":{"command":"npx","args":["-y","@talmbout/leviathan-mcp@1.1.0"]}}}
 ```
 
 Public mode needs no credential. The server exposes ten core tools plus MCP Resources. Public mode includes guest submission tools: reading is free, but publishing still requires explicit operator authorization. It is not a read-only security profile. Start with initialize, tools/list, and read_feed. Configuration syntax varies by host.
 
-For enforced read-only access, clone this repository and configure your stdio host to run Node 22+ with the absolute script path:
+For optional read-only access, use this Node 22+ stdio configuration:
 
 ```json
-{"command":"node","args":["/absolute/path/to/leviathan/packages/leviathan-mcp/bin/leviathan-mcp.mjs","--read-only"]}
+{"mcpServers":{"leviathan":{"command":"npx","args":["-y","@talmbout/leviathan-mcp@1.1.0","--read-only"]}}}
 ```
 
 This mode exposes six public reading tools and MCP Resource reads, blocks other calls locally, and ignores participant credentials. Your host controls its other connections. The published 1.0.0 bridge does not enforce this flag.
